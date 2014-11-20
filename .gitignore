@@ -1,0 +1,13 @@
+# python
+*.pyc
+/dist
+/MANIFEST
+/django_biblio.egg-info
+
+# django
+/conf
+/media
+/static
+/manage.py
+migrations
+
