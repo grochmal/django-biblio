@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.sites.shortcuts import get_current_site
 from django import forms
 from django import http
-from biblio import models
+from djbiblio import models
 from conf.settings import MEDIA_URL
 
 import bibtexparser as bp

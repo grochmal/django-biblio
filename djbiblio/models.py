@@ -37,8 +37,8 @@ class Work(models.Model):
     workurl  = models.URLField(verbose_name="Work's URL")
     upload   = WorkFileField( upload_to=upload_work_inst
                             , blank=True
-                            , max_size=BIBLIO_MAX_SIZE[0]
-                            , max_help=BIBLIO_MAX_SIZE[1] )
+                            , max_size=DJBIBLIO_MAX_SIZE[0]
+                            , max_help=DJBIBLIO_MAX_SIZE[1] )
     projects = models.ManyToManyField(Project, related_name='works')
     def __unicode__(self):
         return self.mnemonic
