@@ -1,6 +1,6 @@
 pkgname           = 'django-biblio'
 __description__   = 'django app for storing bibliographical references'
-__version__       = '0.1'
+__version__       = '0.2'
 __author__        = 'Michal Grochmal'
 __author_email__  = 'grochmal at member dot fsf dot org'
 __copyright__     = 'Michal Grochmal (C) 2014'
