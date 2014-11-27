@@ -1,5 +1,7 @@
 from django.db import models
 from django import forms
+from django.utils.text import slugify
+from os import path
 try:
     from conf.settings import DJBIBLIO_MAX_SIZE
 except ImportError:
@@ -10,6 +12,8 @@ class Project(models.Model):
     slug = models.SlugField(unique=True)
     def __unicode__(self):
         return self.name
+    class Meta:
+        ordering = ['name']
 #    def get_absolute_url(self):
 #        return '/biblio/project/%d/' % self.id
 
@@ -26,7 +30,8 @@ class WorkFileField(models.FileField):
         return data
 
 def upload_work(slug, file):
-    return 'work/' + slug + '/' + file
+    fname, ext = path.splitext(file)
+    return 'work/' + slug + '/' + slugify(fname) + ext
 def upload_work_inst(inst, file):
     return upload_work(inst.slug, file)
 
@@ -44,6 +49,8 @@ class Work(models.Model):
         return self.mnemonic
 #    def get_absolute_url(self):
 #        return '/biblio/work/%d/' % self.id
+    class Meta:
+        ordering = ['mnemonic']
 
 class Bibtag(models.Model):
     tag   = models.CharField(verbose_name='Field Name', max_length=20)
@@ -51,6 +58,9 @@ class Bibtag(models.Model):
     work  = models.ForeignKey(Work, related_name='bibtags')
     def __unicode__(self):
         return '%s : %s' % ( self.tag , self.value[0:60] )
+    class Meta:
+        unique_together = ['tag', 'work']
+        ordering        = ['tag']
 #    def get_absolute_url(self):
 #        return '/biblio/bibtag/%d/' % self.id
 
@@ -62,6 +72,8 @@ class Author(models.Model):
     works = models.ManyToManyField(Work, related_name='authors')
     def __unicode__(self):
         return self.name
+    class Meta:
+        ordering = ['name']
 #    def get_absolute_url(self):
 #        return '/biblio/author/%d/' % self.id
 

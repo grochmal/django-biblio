@@ -13,19 +13,35 @@ def work_bibdict(obj):
     d = { b.tag : b.value for b in bibtags }
     return d
 
-def export_bibtex(modeladmin, request, queryset):
-    db = bp.bibdatabase.BibDatabase()
+def export_bibtex(modeladmin, request, queryset, file='biblio'):
+    db     = bp.bibdatabase.BibDatabase()
+    writer = bp.bwriter.BibTexWriter()
     for obj in queryset:
         db.entries.append(work_bibdict(obj))
     response = http.HttpResponse(content_type='application/x-bibtex')
-    response['Content-Disposition'] = 'attachment; filename=biblio.bib'
-    response.write(bp.dumps(db))
+    response['Content-Disposition'] = 'attachment; filename=%s.bib' % file
+    writer.comma_first = True
+    response.write(writer.write(db))
     return response
 export_bibtex.short_description = u'Export as BibTeX'
 
+def export_project(modeladmin, request, queryset):
+    prj = queryset[0].slug
+    qs  = reduce( lambda x,y: x | y.works.all()
+                , queryset, models.Work.objects.none() )
+    return export_bibtex(modeladmin, request, qs.distinct(), prj)
+export_project.short_description = u'Export as BibTeX'
+
 class ProjectAdmin(admin.ModelAdmin):
-    fields  =      [ [ 'name' , 'slug' ] ]
-    list_display =   [ 'name' , 'slug' ]
+    actions = [ export_project ]
+    readonly_fields = ['no_works']
+    fields          = [ [ 'name' , 'slug' ] ]
+    list_display    =   [ 'name' , 'slug' , 'no_works']
+    search_fields   =   [ 'name' , 'slug' ]
+    def no_works(self, inst):
+        return inst.works.count()
+    no_works.allow_tags        = True
+    no_works.short_description = u' Number of papers'
 admin.site.register(models.Project, ProjectAdmin)
 
 class BibtagForm(forms.ModelForm):
@@ -93,8 +109,10 @@ class WorkForm(forms.ModelForm):
             en['type'] = 'misc'
         en['id'] = self.cleaned_data['slug']
         for r in en.keys():
-            # TODO change if existing
-            models.Bibtag.objects.create(tag=r, value=en[r], work=work)
+            try:  # it is there, so it is in the inline
+                models.Bibtag.objects.get(tag=r, work=work)
+            except models.Bibtag.DoesNotExist:
+                models.Bibtag.objects.create(tag=r, value=en[r], work=work)
         return work
     class Meta:
         model   = models.Work
