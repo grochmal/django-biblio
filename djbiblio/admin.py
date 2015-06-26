@@ -7,6 +7,7 @@ from conf.settings import MEDIA_URL
 
 import bibtexparser as bp
 import urlparse     as up
+import os.path      as op
 
 def work_bibdict(obj):
     bibtags = obj.bibtags.all()
@@ -88,9 +89,9 @@ class WorkForm(forms.ModelForm):
         if not 'slug' in self.cleaned_data:  # bail
             return self.cleaned_data
         if self.cleaned_data.get('upload', False):
+            uploadnm = op.basename(self.cleaned_data['upload'].name)
             url = ( 'http://' + get_current_site(self.req).domain + MEDIA_URL
-                  + models.upload_work( self.cleaned_data['slug']
-                                      , self.cleaned_data['upload'].name ) )
+                  + models.upload_work(self.cleaned_data['slug'], uploadnm) )
             self.cleaned_data['workurl'] = url
         if not self.cleaned_data.get('workurl', False):
             raise forms.ValidationError( 'You must provide a URL or a file'

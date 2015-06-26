@@ -2,6 +2,7 @@ from django.db import models
 from django import forms
 from django.utils.text import slugify
 from os import path
+import re
 try:
     from conf.settings import DJBIBLIO_MAX_SIZE
 except ImportError:
@@ -31,6 +32,7 @@ class WorkFileField(models.FileField):
 
 def upload_work(slug, file):
     fname, ext = path.splitext(file)
+    fname = re.sub('~+', '_', fname)  # pre-slugify
     return 'work/' + slug + '/' + slugify(fname) + ext
 def upload_work_inst(inst, file):
     return upload_work(inst.slug, file)

@@ -1,3 +1,13 @@
+2014-11-28 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  * djbiblio/admin.py: Added a call to `os.path.basename` when building the url
+  for works, the previous version was using the wrong filename when clicking on
+  "save and continue editing" in the admin.
+
+  * djbiblio/models.py: When uploading files change `~` characters into `_`,
+  this results in more sensible slugs as `slugify` just removes the `~`
+  character.
+
 2014-11-27 Michal Grochmal <grochmal at member dot fsf dot org>
 
   * djbiblio/admin.py: Search and BibTeX export of entire projects.
